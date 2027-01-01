@@ -1,0 +1,10 @@
+{
+  "font_size": 14,
+  "theme": {
+    "light": "paper",
+    "dark": "example-night"
+  },
+  "sounds": {
+    "enabled": true
+  }
+}

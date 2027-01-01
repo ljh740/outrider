@@ -1,0 +1,27 @@
+name: 遇到问题 / Problem
+description: 某个命令或面板没有按说明工作。 Something does not work as documented.
+body:
+  - type: markdown
+    attributes:
+      value: 请不要粘贴 Token、密码和聊天内容，公开前把主机名和本机路径换成虚构的。 Do not paste tokens, passwords or chat content. Replace host names and local paths before posting.
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么 / What happened
+      description: 你执行的命令、预期的结果和实际的输出。 The command, what you expected and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: version
+    attributes:
+      label: 版本 / Version
+      description: 出问题的命令加 version 的输出，例如 hr version。 Output of the command with "version".
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: 系统 / System
+      description: 系统、Herdr App 和 agent 客户端的版本。 OS, Herdr App and agent client versions.
+      placeholder: macOS 26, Herdr App 0.1, Claude Code 2.1

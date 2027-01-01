@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "routes": {
+    "lab": {
+      "kind": "core",
+      "core_id": "bbbbbbbbbbbbbbbb",
+      "ssh_host": "lab-host"
+    }
+  }
+}

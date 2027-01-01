@@ -1,0 +1,103 @@
+# 所有程序共用代码，任何代码改动都检查全部程序，不按路径跳过。只改说明文字的 PR 跑较少的检查。
+# 分支保护只引用 ci-ok。
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.scope.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # PR 检出的是合并提交，第一个父提交是目标分支
+      - name: 判断是否只改了说明文字
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: ./tools/ci-scope.sh "$EVENT" >>"$GITHUB_OUTPUT"
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.27.5 # 与 package.yml 保持一致
+      - name: 链接、公开内容、更新记录和说明中的约定
+        run: |
+          go test -count=1 -run 'TestPublic|TestDocument|TestHomePages|TestSharedTexts|TestChangelog|TestScope' .
+          go test -count=1 -run TestCodexEnvironmentListIsComplete ./internal/askhuman
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # 密钥扫描要看全部历史
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.27.5
+      # 固定版本，通过 Go 的校验库下载，不引入第三方 action。
+      - name: 已知漏洞
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - name: 密钥
+        run: go run github.com/zricethezav/gitleaks/v8@v8.30.1 git --redact --no-banner .
+  test:
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.27.5 # 与 package.yml 保持一致
+      - name: 静态检查（两个目标系统）
+        run: |
+          GOOS=linux go vet ./...
+          GOOS=darwin go vet ./...
+      - name: 安装 zsh（会话恢复的用例需要，macOS 自带）
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y zsh
+      - name: 单元、构建与打包测试
+        run: go test -count=1 -race -timeout 20m ./...
+      - name: 构建全部程序
+        run: ./build.sh local
+      - name: 面板行为（不需要 Herdr App）
+        run: node --test tests/mods/test_*.mjs
+  ci-ok:
+    if: always()
+    needs: [scope, docs, scan, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 汇总结果
+        env:
+          CODE: ${{ needs.scope.outputs.code }}
+          ALWAYS: ${{ needs.scope.result }} ${{ needs.docs.result }} ${{ needs.scan.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "范围、说明、扫描：$ALWAYS；测试：$TEST；改了代码：$CODE"
+          [ "$ALWAYS" = 'success success success' ]
+          case "$CODE $TEST" in 'true success'|'false skipped') ;; *) exit 1 ;; esac

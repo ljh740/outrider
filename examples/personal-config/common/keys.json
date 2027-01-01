@@ -1,0 +1,6 @@
+{
+  "global": {
+    "ctrl-alt-m": "mod.open:machine-panel",
+    "ctrl-alt-1": "personal-agents.select-1"
+  }
+}

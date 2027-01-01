@@ -1,0 +1,5 @@
+*
+!build/
+!build/ask-human
+!build/ca-certificates.crt
+!Dockerfile

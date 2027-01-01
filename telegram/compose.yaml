@@ -1,0 +1,46 @@
+services:
+  receiver:
+    build: .
+    image: ask-human-telegram:local
+    container_name: ask-human-telegram
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 32
+    environment:
+      ASK_HUMAN_HTTP_ADDR: 0.0.0.0:18765
+      ASK_HUMAN_CONTAINER: "1"
+    ports:
+      - "127.0.0.1:18765:18765"
+    volumes:
+      - state:/data
+    secrets:
+      - bot_token
+      - identity
+      - api_token
+      - bridge_token
+    healthcheck:
+      test: [CMD, /ask-human, health]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '3'
+secrets:
+  bot_token:
+    file: ${ASK_HUMAN_TELEGRAM_CONFIG_DIR:-${HOME}/.config/ask-human-telegram}/bot-token
+  identity:
+    file: ${ASK_HUMAN_TELEGRAM_CONFIG_DIR:-${HOME}/.config/ask-human-telegram}/identity.json
+  api_token:
+    file: ${ASK_HUMAN_TELEGRAM_CONFIG_DIR:-${HOME}/.config/ask-human-telegram}/api-token
+  bridge_token:
+    file: ${ASK_HUMAN_TELEGRAM_CONFIG_DIR:-${HOME}/.config/ask-human-telegram}/bridge-token
+volumes:
+  state:

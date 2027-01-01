@@ -1,0 +1,20 @@
+{
+  "roles": {
+    "lead": { "kind": "claude", "argv": ["claude"] },
+    "dev": { "kind": "claude", "argv": ["claude"] },
+    "reviewer": { "kind": "codex", "argv": ["codex", "--no-daemon", "--model", "example-model"] },
+    "designer": { "kind": "claude", "argv": ["claude"] },
+    "advisor": { "kind": "claude", "argv": ["claude"] }
+  },
+  "clients": { "claude": "~/.local/bin/claude" },
+  "projects": [
+    {
+      "name": "demo",
+      "root": "~/projects/demo",
+      "spaces": ["demo"],
+      "doc": "docs/roles.md",
+      "roles": { "dev": { "duty": "实现与自测" } },
+      "exclude_roles": []
+    }
+  ]
+}

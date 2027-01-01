@@ -1,0 +1,46 @@
+package txn
+
+// 面向用户的文字。
+const (
+	textNotRegular   = "%s 是软链接或类型不符，请先自行处理"
+	textChanged      = "%s 在操作期间被修改"
+	textUnsafe       = "不安全的路径 %q"
+	textStateDir     = "状态目录 %s 是软链接、类型不符或属于其他用户"
+	textBroken       = "记录 %s 已损坏：%v"
+	textIncomplete   = "内容不完整，或与备份中的副本不一致"
+	textNoParent     = "%s 不是可用的目录，后面不能接 .."
+	textOtherVersion = "记录 %s 由其他版本的 %s 写入，请使用该版本"
+	textMoved        = "%s 已换成链接或另一种写法，请重试"
+	textBusy         = "另一个 %s 正在修改同一目录"
+	textUnfinished   = "上次操作没有完成，请先运行 %s recover"
+	textStale        = "%s 在检查后被修改，未执行任何操作"
+	textNotRestored  = "操作没有完成：%v。自动还原也没有完成：%v。请运行 %s recover"
+	textNotSynced    = "操作已经生效，但没能确认已写入磁盘：%v。请检查磁盘"
+	textRestored     = "操作失败，已还原：%v"
+	textInterrupted  = "已中断"
+	textKept         = "以下文件在中断后又被修改，没有还原任何文件：\n  %s"
+	textKeptHint     = "核对后可运行 %s recover --keep-current 保留它们的现状并还原其余文件。备份在 %s"
+	textBackup       = "备份 %s 缺失或已损坏"
+
+	textOverlap       = "目标目录 %s 与状态目录 %s 重叠"
+	textRootChanged   = "%s 在操作期间换成了另一个目录，没有改动新的目录"
+	textReplaced      = "%s 已不是原来的目录，不使用原来的记录，也没有改动任何文件。原来的记录保留在 %s"
+	textNothingToUndo = "没有可以撤销的操作"
+	textChangedSince  = "以下文件在操作之后又被修改，未撤销：\n  %s\n原内容的备份在 %s"
+	textUndoLabel     = "撤销 "
+
+	textFailure = "%s：%v\n"
+	textPreview = "以上是预览，未改动任何文件。加 --apply 执行"
+	textAdd     = "新增"
+	textUpdate  = "更新"
+	textDelete  = "删除"
+	textUndoing = "撤销：%s\n"
+	textUndone  = "已撤销"
+
+	textNothingToRecover = "没有未完成的操作"
+	textRecovered        = "已还原未完成的操作：%s\n"
+	textCleaned          = "操作已经生效，已完成清理：%s\n"
+	textRestoredFile     = "已还原"
+	textKeptFile         = "保留现状"
+	textLeftFile         = "保留内容不符的临时文件，核对后可自行删除"
+)

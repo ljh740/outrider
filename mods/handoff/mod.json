@@ -1,0 +1,5 @@
+{
+  "place": "none",
+  "title": "Handoff 台账",
+  "overlay": { "kind": "dialog", "width": 980, "height": 600 }
+}

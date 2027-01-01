@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+telegram/build/
+
+/bin/
+/dist/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+mods/*/gpui-kit.d.ts
+mods/*/jsconfig.json
+
+.venv/
+*.egg-info/
