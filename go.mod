@@ -5,9 +5,9 @@ go 1.26.0
 require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/creack/pty v1.1.25
-	golang.org/x/sys v0.49.0
+	golang.org/x/sys v0.51.0
 	golang.org/x/text v0.45.0
-	modernc.org/sqlite v1.63.0
+	modernc.org/sqlite v1.64.0
 )
 
 require (
